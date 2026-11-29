@@ -27,14 +27,18 @@ xcodebuild -project Shuttle.xcodeproj -scheme Shuttle -configuration Release \
   SYMROOT=build ONLY_ACTIVE_ARCH=NO build
 ```
 
-The app lands in `build/Release/Shuttle.app` and runs natively on Apple Silicon, no Rosetta involved. Xcode ad-hoc signs it automatically, so no Apple Developer account and no notarization are needed to build and run your own copy.
+The app lands in `build/Release/Shuttle.app` and runs natively on Apple Silicon, no Rosetta involved. It is ad-hoc signed, so no Apple Developer account and no notarization are needed to build and run your own copy.
 
 Both overrides matter:
 
 * `SYMROOT=build` puts the product in `build/Release/`. Without it the product goes to a DerivedData path, which is easy to miss and leaves any older copy in `build/` looking current.
 * `ONLY_ACTIVE_ARCH=NO` produces a universal binary. The project already sets this, but `xcodebuild` builds only the active architecture for a scheme-based `build` action unless you override it here, which quietly yields an arm64-only binary.
 
-The build prints `Shuttle isn't code signed but requires entitlements`. That is expected and harmless: `Shuttle.entitlements` only requests a sandbox exception for Apple Events, and Shuttle is not sandboxed. The Automation permission prompt comes from `NSAppleEventsUsageDescription` in the Info.plist, which is unaffected.
+The project ad-hoc signs the app (`CODE_SIGN_IDENTITY = "-"`). Upstream left the identity empty, which silently disables signing. An unsigned app has no stable identity for macOS privacy permissions to attach to, so the Local Network permission described below may never prompt or may not stick. `Shuttle.entitlements` requests a sandbox exception for Apple Events, which is harmless since Shuttle is not sandboxed. The Automation permission prompt comes from `NSAppleEventsUsageDescription` in the Info.plist.
+
+Because the signature is ad-hoc, macOS may treat each rebuild as a new app and ask for permissions again.
+
+On macOS 15 and later, ssh sessions Shuttle launches to hosts on your LAN fail with "No route to host" unless Shuttle has Local Network access. The Info.plist's `NSLocalNetworkUsageDescription` lets macOS prompt for it the first time. If no prompt appears, enable Shuttle under System Settings → Privacy & Security → Local Network, then reopen it.
 
 The deployment target is macOS 11.0. Two things force that floor: arm64 macOS starts at 11.0, so no universal build can target lower, and the x86_64 slice fails to link below 10.11 anyway because current Xcode no longer ships the `libarclite` ARC compatibility library.
 
