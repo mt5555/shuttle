@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Shuttle needs Automation privileges in Security &amp; Privacy to run applescripts</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Shuttle needs local network access so SSH sessions it launches can reach hosts on your LAN.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2016 Trevor Fitzgerald. All rights reserved.</string>
 	<key>NSMainNibFile</key>
