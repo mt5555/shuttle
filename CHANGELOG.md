@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [1.3.0-fork.1.mt.1] - 2026-11-29
+Personal build on top of 1.3.0-fork.1.
+
+### Fixed
+- ssh sessions launched by Shuttle could not reach hosts on the LAN on macOS 15 and later ("No route to host"). They are attributed to Shuttle rather than Terminal, so they lose Terminal's Local Network exemption. Added `NSLocalNetworkUsageDescription` so macOS can prompt for Local Network access.
+
+### Changed
+- The app is now ad-hoc signed. `CODE_SIGN_IDENTITY` was empty, which disabled signing and left privacy permissions with no stable app identity to attach to.
+
 ## [1.3.0-fork.1] - 2026-07-30
 Fork of [fitztrev/shuttle](https://github.com/fitztrev/shuttle). Based on upstream master, which carries version 1.3.0 in its bundle but was never tagged or released. The last upstream release is 1.2.9.
 
